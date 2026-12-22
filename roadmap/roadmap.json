@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "kind": "master-roadmap",
+  "product": {
+    "id": "jts-brand-checks",
+    "name": "JTS Brand Checks",
+    "repository": "Jefferies-Tube-Solutions/jts-brand-checks"
+  },
+  "governance": {
+    "integration_owner": {
+      "role": "Product owner / existing project integration owner (no OR execution enrollment implied)",
+      "issue": 5
+    },
+    "control_issue": 5,
+    "decision_issue": 5,
+    "principles": [
+      "Product First",
+      "JTS First",
+      "Autonomy First",
+      "Simplicity First",
+      "Proportionate Security",
+      "One Roadmap · One Release Plan · One Integration Owner"
+    ],
+    "execution_policy": {
+      "mode": "sequential",
+      "max_active_workers": 1
+    },
+    "authority_statement": "Planning only. No active release, dispatch, development, merge, CI, deployment or publication authority. Existing repository acceptance and owner controls remain in effect."
+  },
+  "vision": "Shared, pinned verification of JTS documentation, identity and approved artwork.",
+  "sources": {
+    "governance": "https://github.com/Jefferies-Tube-Solutions/jts-brand-checks/issues/5",
+    "repository": "https://github.com/Jefferies-Tube-Solutions/jts-brand-checks",
+    "baseline": "https://github.com/Jefferies-Tube-Solutions/jts-brand-checks/blob/e4df812540d58761593bc48e92b0b0e1206f2e0c/README.md"
+  },
+  "generations": [
+    {
+      "id": "planning",
+      "title": "Product planning"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "no-release-planned",
+      "generation_id": "planning",
+      "title": "No release planned",
+      "objective": "Empty planning scaffold required by shared v1.0 schema.",
+      "scope": [
+        "No approved feature, work item or release currently allocated. Existing consumer action pins remain canonical."
+      ],
+      "planned_state": "Deferred",
+      "dependencies": [],
+      "issue_refs": [
+        5
+      ],
+      "source_refs": [
+        "governance",
+        "baseline"
+      ]
+    }
+  ],
+  "milestone_order": [
+    "no-release-planned"
+  ],
+  "active_release": null,
+  "constraints": [
+    "Planning does not confer release, development, deployment or CI authorization.",
+    "No inferred future release version, physical acceptance, or dispatch readiness. No additional hosted runners or paid compute.",
+    "Existing exact action SHA pins, validator profiles, approved artwork hashes, runtime validators and workflow definitions are unchanged. No consumer pin or release migration."
+  ]
+}
