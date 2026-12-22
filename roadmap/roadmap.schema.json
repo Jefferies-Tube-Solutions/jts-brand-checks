@@ -1,0 +1,1133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jts:roadmap-standard:1.0:proposal",
+  "title": "JTS Roadmap Standard v1.0 (proposal)",
+  "description": "Common product roadmap and release plan. Local candidate schema; ID is an identifier, not a network dependency. Authority is external.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/master"
+    },
+    {
+      "$ref": "#/$defs/release"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "status": {
+      "enum": [
+        "Planned",
+        "Ready",
+        "Running",
+        "Waiting",
+        "Needs input",
+        "Review",
+        "Accepted",
+        "Blocked",
+        "Deferred"
+      ]
+    },
+    "plan": {
+      "enum": [
+        "Planned",
+        "Deferred"
+      ]
+    },
+    "product": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "repository"
+      ],
+      "additionalProperties": false
+    },
+    "execution_policy": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "sequential",
+            "bounded_parallel"
+          ]
+        },
+        "max_active_workers": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "mode",
+        "max_active_workers"
+      ],
+      "additionalProperties": false
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "issue_refs": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "generation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "milestone": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Allocated version of a concrete active or historical release only; omit for unallocated future milestones."
+        },
+        "generation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable milestone codename; independent from stable ID and release version."
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "planned_state": {
+          "$ref": "#/$defs/plan"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/dependencies"
+        },
+        "issue_refs": {
+          "$ref": "#/$defs/issue_refs"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/source_refs"
+        },
+        "priority": {
+          "enum": [
+            "P0",
+            "P1",
+            "P2",
+            "P3"
+          ]
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "feature_briefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/feature_brief"
+          },
+          "description": "Optional scope/design briefs for a milestone. Not executable work orders, statuses, authority or new acceptance gates."
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/roadmap_question"
+          },
+          "description": "Optional preparation questions scoped to feature briefs. Status is decision status; not a runtime blocker or authorization."
+        }
+      },
+      "required": [
+        "id",
+        "generation_id",
+        "title",
+        "objective",
+        "scope",
+        "planned_state",
+        "dependencies",
+        "issue_refs",
+        "source_refs"
+      ],
+      "additionalProperties": false
+    },
+    "work_item": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "feature",
+            "deliverable",
+            "work_order",
+            "gate"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "planned_state": {
+          "$ref": "#/$defs/plan"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/dependencies"
+        },
+        "issue_refs": {
+          "$ref": "#/$defs/issue_refs"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/source_refs"
+        },
+        "track_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "priority": {
+          "enum": [
+            "P0",
+            "P1",
+            "P2",
+            "P3"
+          ]
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "scope",
+        "acceptance_criteria",
+        "planned_state",
+        "dependencies",
+        "issue_refs",
+        "source_refs"
+      ],
+      "additionalProperties": false
+    },
+    "observation": {
+      "type": "object",
+      "properties": {
+        "subject_id": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_refs": {
+          "$ref": "#/$defs/source_refs"
+        },
+        "source_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "blocker": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "subject_id",
+        "state",
+        "note",
+        "evidence_refs",
+        "source_date"
+      ],
+      "additionalProperties": false
+    },
+    "track": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issue_refs": {
+          "$ref": "#/$defs/issue_refs"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "issue_refs",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "work_order": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "issue_refs": {
+          "$ref": "#/$defs/issue_refs"
+        },
+        "work_item_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "issue_refs",
+        "work_item_ids"
+      ],
+      "additionalProperties": false
+    },
+    "deferred": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planned_state": {
+          "const": "Deferred"
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "source_refs": {
+          "$ref": "#/$defs/source_refs"
+        },
+        "milestone_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "planned_state",
+        "scope",
+        "source_refs"
+      ],
+      "additionalProperties": false
+    },
+    "gate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "source_refs": {
+          "$ref": "#/$defs/source_refs"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "environment",
+        "criteria",
+        "source_refs"
+      ],
+      "additionalProperties": false
+    },
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "source-section",
+            "workstream",
+            "approved-extension",
+            "backlog-reference"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "register_row": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "source_ref",
+        "register_row"
+      ],
+      "additionalProperties": false
+    },
+    "master": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "master-roadmap"
+        },
+        "product": {
+          "$ref": "#/$defs/product"
+        },
+        "governance": {
+          "type": "object",
+          "properties": {
+            "integration_owner": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "issue": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "role",
+                "issue"
+              ],
+              "additionalProperties": false
+            },
+            "control_issue": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "decision_issue": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "principles": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "execution_policy": {
+              "$ref": "#/$defs/execution_policy"
+            },
+            "authority_statement": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "integration_owner",
+            "control_issue",
+            "decision_issue",
+            "principles",
+            "execution_policy",
+            "authority_statement"
+          ],
+          "additionalProperties": false
+        },
+        "vision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_revision": {
+          "type": "object",
+          "properties": {
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "roadmap_blob": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "source_refs": {
+              "$ref": "#/$defs/source_refs"
+            }
+          },
+          "required": [
+            "commit",
+            "roadmap_blob",
+            "source_refs"
+          ],
+          "additionalProperties": false
+        },
+        "sources": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          }
+        },
+        "areas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "scope"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "shared_foundation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/generation"
+          },
+          "minItems": 1
+        },
+        "milestones": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/milestone"
+          },
+          "minItems": 1
+        },
+        "milestone_order": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "active_release": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "milestone_id": {
+              "$ref": "#/$defs/id"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._/-]+$"
+            }
+          },
+          "required": [
+            "id",
+            "milestone_id",
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "product_sequence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_refs": {
+                "$ref": "#/$defs/source_refs"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "scope",
+              "source_refs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "priorities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "enum": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3"
+                ]
+              },
+              "meaning": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "meaning"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "requirement_inventory": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inventory"
+          }
+        },
+        "supporting_documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_ref": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "path",
+              "source_ref"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "product",
+        "governance",
+        "vision",
+        "sources",
+        "generations",
+        "milestones",
+        "milestone_order",
+        "active_release"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "active_release": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "active_release"
+            ]
+          },
+          "then": {
+            "properties": {
+              "milestones": {
+                "items": {
+                  "properties": {
+                    "feature_briefs": {
+                      "items": {
+                        "not": {
+                          "required": [
+                            "work_item_ids"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "release": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "release-plan"
+        },
+        "product": {
+          "$ref": "#/$defs/product"
+        },
+        "release_id": {
+          "$ref": "#/$defs/id"
+        },
+        "milestone_id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "objectives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "boundaries": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "integration_owner_issue": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "release_backlog_issue": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_refs": {
+          "$ref": "#/$defs/source_refs"
+        },
+        "execution_policy": {
+          "$ref": "#/$defs/execution_policy"
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/track"
+          }
+        },
+        "work_items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/work_item"
+          },
+          "minItems": 1
+        },
+        "work_orders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/work_order"
+          }
+        },
+        "execution_sequence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/observation"
+          }
+        },
+        "observed_snapshot": {
+          "type": "object",
+          "properties": {
+            "source_refs": {
+              "$ref": "#/$defs/source_refs"
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            },
+            "installed_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "installed_source_prefix": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{7,40}$"
+            },
+            "control_launch": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_date": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "source_refs",
+            "note",
+            "source_date"
+          ],
+          "additionalProperties": false
+        },
+        "deferred": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deferred"
+          }
+        },
+        "gates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gate"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "product",
+        "release_id",
+        "milestone_id",
+        "version",
+        "title",
+        "objectives",
+        "boundaries",
+        "integration_owner_issue",
+        "release_backlog_issue",
+        "source_refs",
+        "execution_policy",
+        "work_items",
+        "execution_sequence",
+        "observations",
+        "deferred",
+        "gates"
+      ],
+      "additionalProperties": false
+    },
+    "feature_brief": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "boundaries": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "verification_targets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "scope_status": {
+          "enum": [
+            "existing-scope",
+            "optional-enhancement",
+            "proposed-refinement",
+            "historical-reference"
+          ]
+        },
+        "source_refs": {
+          "$ref": "#/$defs/source_refs"
+        },
+        "work_item_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "goal",
+        "scope",
+        "boundaries",
+        "verification_targets",
+        "scope_status",
+        "source_refs"
+      ],
+      "additionalProperties": false
+    },
+    "roadmap_question": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "feature_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "authority": {
+          "enum": [
+            "owner",
+            "rule-owner",
+            "technical"
+          ]
+        },
+        "review_stage": {
+          "enum": [
+            "Design",
+            "Implementation",
+            "Acceptance",
+            "Optional"
+          ]
+        },
+        "status": {
+          "enum": [
+            "Open",
+            "Answered",
+            "Deferred"
+          ]
+        },
+        "origin": {
+          "enum": [
+            "candidate-clarification",
+            "existing-question"
+          ]
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proposal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "external_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_refs": {
+          "$ref": "#/$defs/source_refs"
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision_source_refs": {
+          "$ref": "#/$defs/source_refs"
+        }
+      },
+      "required": [
+        "id",
+        "feature_ids",
+        "authority",
+        "review_stage",
+        "status",
+        "origin",
+        "question",
+        "why",
+        "source_refs"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Answered"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "answer",
+              "decision_source_refs"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
